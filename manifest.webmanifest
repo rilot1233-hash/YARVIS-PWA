@@ -5,5 +5,12 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#03130b",
-  "theme_color": "#03130b"
+  "theme_color": "#03130b",
+  "icons": [
+    {
+      "src": "./yarvis-logo.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
 }

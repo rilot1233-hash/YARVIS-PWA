@@ -1,0 +1,9 @@
+{
+  "name": "Y.A.R.V.I.S. Computer Access",
+  "short_name": "Y.A.R.V.I.S.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03130b",
+  "theme_color": "#03130b"
+}

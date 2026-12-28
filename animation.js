@@ -1,67 +1,120 @@
-const canvas = document.getElementById("geometry");
-const ctx = canvas.getContext("2d");
+(() => {
+  const canvas = document.getElementById("geometry");
+  if (!canvas) return;
 
-canvas.width = 320;
-canvas.height = 260;
+  const ctx = canvas.getContext("2d");
 
-let time = 0;
-const dots = [];
+  let W, H;
+  let time = 0;
+  let pointer = { x: -1000, y: -1000 };
+  let target = { x: -1000, y: -1000 };
+  let ripples = [];
 
-for (let i = 0; i < 45; i++) {
-  dots.push({
-    x: Math.random() * 320,
-    y: Math.random() * 260,
-    phase: Math.random() * Math.PI * 2,
-    red: i % 5 === 0
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width || 320;
+    H = rect.height || 260;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+
+  window.addEventListener("pointermove", e => {
+    const r = canvas.getBoundingClientRect();
+    target.x = e.clientX - r.left;
+    target.y = e.clientY - r.top;
   });
-}
 
-function animate() {
-  ctx.clearRect(0, 0, 320, 260);
-  time += 0.015;
+  window.addEventListener("pointerdown", e => {
+    const r = canvas.getBoundingClientRect();
 
-  const points = dots.map(d => ({
-    x: d.x + Math.sin(time + d.phase) * 22,
-    y: d.y + Math.cos(time + d.phase) * 22,
-    red: d.red
-  }));
+    ripples.push({
+      x: e.clientX - r.left,
+      y: e.clientY - r.top,
+      born: time
+    });
+  });
 
-  for (let i = 0; i < points.length; i++) {
-    for (let j = i + 1; j < points.length; j++) {
-      const a = points[i];
-      const b = points[j];
+  window.addEventListener("pointerout", e => {
+    if (!e.relatedTarget) {
+      target.x = -1000;
+      target.y = -1000;
+    }
+  });
 
-      const distance = Math.hypot(
-        a.x - b.x,
-        a.y - b.y
-      );
+  const rows = 48;
+  const cols = 85;
 
-      if (distance < 85) {
+  function animate() {
+    time += 0.018;
+
+    pointer.x += (target.x - pointer.x) * 0.09;
+    pointer.y += (target.y - pointer.y) * 0.09;
+
+    ctx.fillStyle = "#030807";
+    ctx.fillRect(0, 0, W, H);
+
+    ripples = ripples.filter(r => time - r.born < 3);
+
+    for (let row = 0; row < rows; row++) {
+      const depth = row / (rows - 1);
+      const perspective = 0.4 + depth * 0.9;
+
+      for (let col = 0; col < cols; col++) {
+        const u = col / (cols - 1);
+
+        let x = W / 2 +
+          (u - 0.5) * W * 1.5 * perspective;
+
+        let wave =
+          Math.sin(u * 12 + time + depth * 5) * 0.55 +
+          Math.cos(u * 8 - time * 0.8 + depth * 9) * 0.45;
+
+        let y = H * (0.35 + depth * 0.7)
+          + wave * H * 0.12 * perspective;
+
+        const dx = pointer.x - x;
+        const dy = pointer.y - y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 130) {
+          const pull = (1 - dist / 130) ** 2;
+          x += dx * pull * 0.3;
+          y += dy * pull * 0.3;
+        }
+
+        for (const r of ripples) {
+          const age = time - r.born;
+          const d = Math.hypot(x - r.x, y - r.y);
+          const ring = d - age * 110;
+
+          y += Math.sin(ring * 0.12)
+            * Math.exp(-Math.abs(ring) / 35)
+            * Math.exp(-age * 1.3) * 22;
+        }
+
+        const red = wave > 0.12;
+        const alpha = 0.3 + depth * 0.65;
+        const radius = 0.65 + depth * 1.1;
+
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
 
-        ctx.strokeStyle = a.red
-          ? "rgba(255,50,50,0.35)"
-          : "rgba(70,255,130,0.25)";
+        ctx.fillStyle = red
+          ? `rgba(255,55,85,${alpha})`
+          : `rgba(55,255,145,${alpha})`;
 
-        ctx.stroke();
+        ctx.fill();
       }
     }
+
+    requestAnimationFrame(animate);
   }
 
-  for (const p of points) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
-
-    ctx.fillStyle = p.red ? "#ff3838" : "#62ff91";
-    ctx.shadowColor = ctx.fillStyle;
-    ctx.shadowBlur = 10;
-    ctx.fill();
-  }
-
-  ctx.shadowBlur = 0;
-  requestAnimationFrame(animate);
-}
-
-animate();
+  animate();
+})();

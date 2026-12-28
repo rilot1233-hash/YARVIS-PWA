@@ -58,6 +58,22 @@ button:hover {
   font-size: 11px;
   color: #aaffbd;
 }
+  #geometry {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background: #030807;
+}
+  body {
+  isolation: isolate;
+}
+
+#geometry {
+  z-index: -1;
+}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#03130b">
@@ -65,7 +81,7 @@ button:hover {
 </head>
 <body>
 
-<canvas id="geometry"></canvas>
+<canvas id="geometry" aria-hidden="true"></canvas>
 
 <div class="panel">
   <h2>Y.A.R.V.I.S.</h2>

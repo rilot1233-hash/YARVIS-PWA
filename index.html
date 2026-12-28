@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <div class="yarvis-logo">
+  <img src="./yarvis-logo.png" alt="Y.A.R.V.I.S.">
+</div>
 <style>
 body {
   width: 320px;
@@ -73,6 +76,32 @@ button:hover {
 
 #geometry {
   z-index: -1;
+}
+  .yarvis-logo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 15px;
+  pointer-events: none;
+}
+
+.yarvis-logo img {
+  width: min(220px, 65vw);
+  height: auto;
+  border-radius: 50%;
+  animation: logoPulse 4s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 12px #32ff80);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.03);
+    filter: drop-shadow(0 0 22px #ff3838);
+  }
 }
 </style>
   <link rel="manifest" href="./manifest.webmanifest">

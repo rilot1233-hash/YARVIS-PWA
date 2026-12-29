@@ -103,6 +103,136 @@ button:hover {
     filter: drop-shadow(0 0 22px #ff3838);
   }
 }
+  /* Y.A.R.V.I.S. ACCESS CONTROL */
+
+#accessControl {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: min(390px, calc(100vw - 30px));
+  z-index: 9999;
+  font-family: inherit;
+  color: #dcf5e4;
+}
+
+#accessToggle {
+  width: 100%;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #071c10;
+  color: #aaffbd;
+  border: 1px solid rgba(255,55,55,.7);
+  box-shadow: 0 0 18px rgba(50,255,128,.12);
+  cursor: pointer;
+  letter-spacing: 2px;
+  font-size: 12px;
+}
+
+#accessPanel {
+  margin-top: 8px;
+  padding: 17px;
+  background: rgba(3,19,11,.97);
+  border: 1px solid rgba(255,55,55,.55);
+  box-shadow: 0 0 25px rgba(50,255,128,.12);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#accessPanel.access-hidden {
+  display: none;
+}
+
+.access-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #aaffbd;
+  margin-bottom: 15px;
+}
+
+.access-status {
+  color: #ff5555;
+}
+
+#accessMessages {
+  min-height: 75px;
+  max-height: 130px;
+  overflow-y: auto;
+  padding: 10px;
+  margin-bottom: 14px;
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(170,255,189,.15);
+}
+
+.access-message {
+  padding: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 7px;
+}
+
+.yarvis-message {
+  color: #aaffbd;
+  border-left: 2px solid #aaffbd;
+}
+
+.user-message {
+  color: #ff7777;
+  border-left: 2px solid #ff5555;
+}
+
+#accessPanel > label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #82a891;
+  margin: 12px 0 7px;
+}
+
+#accessSites {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  color: #dcf5e4;
+  background: #020b06;
+  border: 1px solid rgba(170,255,189,.3);
+  outline: none;
+}
+
+#accessSites:focus {
+  border-color: #aaffbd;
+  box-shadow: 0 0 8px rgba(170,255,189,.2);
+}
+
+.access-permissions {
+  display: grid;
+  gap: 9px;
+  font-size: 12px;
+  color: #dcf5e4;
+}
+
+.access-permissions input {
+  accent-color: #aaffbd;
+}
+
+#grantAccess {
+  width: 100%;
+  margin-top: 17px;
+  padding: 12px;
+  background: rgba(255,55,55,.12);
+  color: #aaffbd;
+  border: 1px solid #ff5555;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+#grantAccess:hover {
+  background: rgba(50,255,128,.12);
+  box-shadow: 0 0 12px rgba(50,255,128,.2);
+}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#03130b">
@@ -126,5 +256,106 @@ button:hover {
 
 <script src="animation.js"></script>
 
+  <!-- Y.A.R.V.I.S. ACCESS CONTROL -->
+<div id="accessControl">
+  <button id="accessToggle">
+    <span>◈</span> BROWSER ACCESS CONTROL
+    <span id="accessArrow">＋</span>
+  </button>
+
+  <div id="accessPanel" class="access-hidden">
+    <div class="access-heading">
+      <span>Y.A.R.V.I.S. // PERMISSION REQUEST</span>
+      <span class="access-status">● STANDBY</span>
+      <div id="yarvisBrowser" style="
+  display:none;
+  margin-top:18px;
+  border:1px solid #ff5555;
+  background:#020b06;
+">
+  <div style="
+    padding:10px;
+    color:#aaffbd;
+    font-size:11px;
+    letter-spacing:2px;
+  ">
+    ◈ Y.A.R.V.I.S. REMOTE BROWSER
+  </div>
+
+  <iframe
+    id="yarvisBrowserFrame"
+    sandbox="allow-same-origin allow-scripts"
+    style="
+      width:100%;
+      height:450px;
+      border:0;
+      background:#030807;
+    "
+    allow="clipboard-read; clipboard-write"
+    referrerpolicy="no-referrer"
+  ></iframe>
+</div>
+    </div>
+
+    <div id="accessMessages">
+      <div class="access-message yarvis-message">
+        Good evening, sir. Which websites shall I be permitted to access?
+      </div>
+    </div>
+
+    <label for="accessSites">AUTHORIZED WEBSITES</label>
+    <input id="accessSites" type="text"
+      placeholder="google.com, youtube.com, gmail.com">
+
+    <label>PERMISSIONS</label>
+    <div class="access-permissions">
+      <label><input type="checkbox" id="permissionOpen"> Open tabs</label>
+      <label><input type="checkbox" id="permissionClose"> Close tabs</label>
+      <label><input type="checkbox" id="permissionEdit"> Edit tabs</label>
+    </div>
+
+    <button id="grantAccess">GRANT ACCESS</button>
+  </div>
+</div>
+  <script>
+const accessToggle = document.getElementById("accessToggle");
+const accessPanel = document.getElementById("accessPanel");
+const accessArrow = document.getElementById("accessArrow");
+
+accessToggle.addEventListener("click", () => {
+  accessPanel.classList.toggle("access-hidden");
+  accessArrow.textContent =
+    accessPanel.classList.contains("access-hidden") ? "＋" : "－";
+});
+
+document.getElementById("grantAccess").addEventListener("click", () => {
+  const sites = document.getElementById("accessSites").value.trim();
+  const open = document.getElementById("permissionOpen").checked;
+  const close = document.getElementById("permissionClose").checked;
+  const edit = document.getElementById("permissionEdit").checked;
+
+  const messages = document.getElementById("accessMessages");
+
+  if (!sites || (!open && !close && !edit)) {
+    messages.innerHTML += `
+      <div class="access-message yarvis-message">
+        Sir, please specify at least one website and one permission.
+      </div>`;
+    return;
+  }
+
+  messages.innerHTML += `
+    <div class="access-message user-message">
+      ${sites.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+    </div>
+    <div class="access-message yarvis-message">
+      Access granted.
+    </div>`;
+
+  document.querySelector(".access-status").textContent = "● CONFIGURED";
+  document.querySelector(".access-status").style.color = "#aaffbd";
+  messages.scrollTop = messages.scrollHeight;
+});
+</script>
 </body>
 </html>

@@ -331,6 +331,30 @@ accessToggle.addEventListener("click", () => {
 
 document.getElementById("grantAccess").addEventListener("click", () => {
   const sites = document.getElementById("accessSites").value.trim();
+  let validSite = false;
+
+if (sites.toLowerCase() === "all") {
+  validSite = true;
+} else {
+  try {
+    const url = new URL(sites);
+
+    validSite =
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      url.hostname.includes(".");
+  } catch (error) {
+    validSite = false;
+  }
+}
+
+if (!validSite) {
+  document.getElementById("accessMessages").innerHTML += `
+    <div class="access-message yarvis-message">
+      Sir, please enter "all" or a valid website URL.
+    </div>
+  `;
+  return;
+}
   const open = document.getElementById("permissionOpen").checked;
   const close = document.getElementById("permissionClose").checked;
   const edit = document.getElementById("permissionEdit").checked;
